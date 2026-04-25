@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mittal Diagnostic Lab — मित्तल डायग्नोस्टिक</title>
+<meta name="description" content="Trusted diagnostic lab in Gwalior. Blood test, urine test, health packages & home sample collection. Available 24x7. Call +91 91318 44506"/>
+<meta property="og:title" content="Mittal Diagnostic Lab — Gwalior"/>
+<meta property="og:description" content="Fast, accurate, certified diagnostics. Book online or call 24x7."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text y='.9em' font-size='70' x='12'>🔬</text></svg>"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<script>window.react = window.React;</script>
+<script src="https://unpkg.com/lucide-react@0.383.0/dist/umd/lucide-react.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;outline:none;font-family:inherit;background:#fff;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}
+.anim{animation:fadeUp .3s ease}
+.rh:hover{background:#f9fafb!important}
+.sb{position:fixed;top:0;left:0;bottom:0;width:220px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;z-index:40;transform:translateX(-220px);transition:transform .25s}
+.sb.open{transform:translateX(0)}
+.adm-main{flex:1;display:flex;flex-direction:column;min-width:0;padding-bottom:64px}
+.bot-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:.5px solid #e5e7eb;z-index:35;height:60px}
+.desk-only{display:none!important}
+.nav-links{display:none!important}
+@media(min-width:768px){
+  .sb{transform:translateX(0)!important}
+  .adm-main{margin-left:220px;padding-bottom:0}
+  .bot-nav{display:none!important}
+  .desk-only{display:flex!important}
+  .nav-links{display:flex!important}
+  .mob-only{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="root">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+    <div style="width:44px;height:44px;border:3px solid #2563eb;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></div>
+    <div style="font-weight:500;color:#2563eb;font-family:system-ui">Loading Mittal Diagnostic Lab...</div>
+  </div>
+</div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback } = React;
+const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } = Recharts;
+const { Phone, MessageCircle, Calendar, Shield, Star, Menu, X, Download, LogOut, Users, ClipboardList, TrendingUp, LayoutDashboard, Search, CheckCircle, Activity, MapPin, Award, Zap, Heart, Package, Truck, ChevronRight, Eye, RefreshCw } = LucideReact;
+
+const PHONE = "tel:+919131844506";
+const PHONE_DISPLAY = "+91 91318 44506";
+const WA = "919131844506";
+const CREDS = { u: "admin", p: "Mittal@2024" };
+
+const TESTS = [
+  "Blood Test","Urine Test","Lipid Profile","Thyroid Function Test",
+  "Diabetes / HbA1c","Complete Blood Count (CBC)","Liver Function Test (LFT)",
+  "Kidney Function Test (KFT)","Vitamin D & B12",
+  "Health Package – Basic","Health Package – Premium","Home Sample Collection"
+];
+
+const STATUS_STYLE = {
+  Pending:   { color:"#b45309", background:"#fef3c7" },
+  Confirmed: { color:"#1d4ed8", background:"#dbeafe" },
+  Completed: { color:"#166534", background:"#dcfce7" },
+  Cancelled: { color:"#b91c1c", background:"#fee2e2" },
+};
+
+const SAMPLE = [
+  {id:"APT001",name:"Ramesh Sharma",phone:"9876543210",test:"Blood Test",address:"MG Road, Gwalior",date:"2026-04-15",time:"09:00",home:true,status:"Completed",at:"2026-04-15T08:00:00Z"},
+  {id:"APT002",name:"Priya Gupta",phone:"9812345678",test:"Thyroid Function Test",address:"Lashkar, Gwalior",date:"2026-04-18",time:"10:30",home:false,status:"Completed",at:"2026-04-18T07:00:00Z"},
+  {id:"APT003",name:"Suresh Verma",phone:"9988776655",test:"Health Package – Basic",address:"Morar, Gwalior",date:"2026-04-20",time:"08:00",home:true,status:"Completed",at:"2026-04-20T06:00:00Z"},
+  {id:"APT004",name:"Anita Singh",phone:"9765432198",test:"Diabetes / HbA1c",address:"Hazira, Gwalior",date:"2026-04-21",time:"11:00",home:false,status:"Confirmed",at:"2026-04-21T10:00:00Z"},
+  {id:"APT005",name:"Mohan Patel",phone:"9654321087",test:"Complete Blood Count (CBC)",address:"Bahodapur, Gwalior",date:"2026-04-21",time:"09:30",home:false,status:"Pending",at:"2026-04-21T09:00:00Z"},
+  {id:"APT006",name:"Kavita Jain",phone:"9543210976",test:"Liver Function Test (LFT)",address:"Thatipur, Gwalior",date:"2026-04-21",time:"07:30",home:true,status:"Pending",at:"2026-04-21T07:30:00Z"},
+  {id:"APT007",name:"Rakesh Tiwari",phone:"9432109865",test:"Vitamin D & B12",address:"Kampoo, Gwalior",date:"2026-04-19",time:"10:00",home:false,status:"Completed",at:"2026-04-19T09:45:00Z"},
+  {id:"APT008",name:"Sunita Yadav",phone:"9876543210",test:"Urine Test",address:"MG Road, Gwalior",date:"2026-04-16",time:"08:30",home:false,status:"Completed",at:"2026-04-16T08:00:00Z"},
+  {id:"APT009",name:"Deepak Mishra",phone:"9321098754",test:"Kidney Function Test (KFT)",address:"City Centre, Gwalior",date:"2026-04-17",time:"09:00",home:true,status:"Completed",at:"2026-04-17T08:30:00Z"},
+  {id:"APT010",name:"Neha Sharma",phone:"9210987643",test:"Lipid Profile",address:"Gwaltoli, Gwalior",date:"2026-04-21",time:"10:00",home:false,status:"Confirmed",at:"2026-04-21T09:30:00Z"},
+];
+
+const genId = () => "APT" + Date.now().toString().slice(-7);
+const todayStr = () => new Date().toISOString().split("T")[0];
+const fmtDate = (d) => {
+  if (!d) return "";
+  return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" });
+};
+
+const exportCSV = (rows, filename) => {
+  if (!rows.length) { alert("No data to export."); return; }
+  const headers = Object.keys(rows[0]);
+  const esc = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const csv = [headers.map(esc).join(","), ...rows.map(r => headers.map(h => esc(r[h])).join(","))].join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+};
+
+const apptToRow = (a) => ({
+  ID:a.id, Name:a.name, Phone:a.phone, Test:a.test,
+  Date:fmtDate(a.date), Time:a.time, Address:a.address,
+  "Home Collection":a.home?"Yes":"No", Status:a.status,
+  "Booked On":new Date(a.at).toLocaleString("en-IN"),
+});
+const custToRow = (c) => ({
+  Name:c.name, Phone:c.phone, Address:c.address,
+  Visits:c.visits, "Last Visit":fmtDate(c.last), Type:c.visits>1?"Repeat":"New",
+});
+
+// localStorage helpers
+const lsGet = (key) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; } };
+const lsSet = (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} };
+
+function Avatar({ name, size=36 }) {
+  const palette = ["#1d4ed8","#166534","#b45309","#7c3aed","#0891b2"];
+  const color = palette[name.charCodeAt(0) % palette.length];
+  return (
+    <div style={{ width:size, height:size, borderRadius:"50%", flexShrink:0, background:color+"22", color, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:500, fontSize:size*.38 }}>
+      {name[0].toUpperCase()}
+    </div>
+  );
+}
+
+function Badge({ status }) {
+  const s = STATUS_STYLE[status] || { color:"#374151", background:"#f3f4f6" };
+  return <span style={{ fontSize:11, fontWeight:500, padding:"3px 10px", borderRadius:20, whiteSpace:"nowrap", color:s.color, background:s.background }}>{status}</span>;
+}
+
+function ExportBtn({ onClick, label }) {
+  return (
+    <button onClick={onClick} style={{ background:"#16a34a", color:"#fff", border:"none", padding:"7px 12px", borderRadius:7, fontSize:12, fontWeight:500, cursor:"pointer", display:"flex", alignItems:"center", gap:5, whiteSpace:"nowrap" }}>
+      <Download size={13} />{label}
+    </button>
+  );
+}
+
+function FormField({ k, label, error, children }) {
+  return (
+    <div>
+      <label htmlFor={k} style={{ display:"block", fontSize:12, fontWeight:500, color:"#374151", marginBottom:4 }}>{label}</label>
+      {children}
+      {error && <div style={{ fontSize:11, color:"#dc2626", marginTop:3 }}>{error}</div>}
+    </div>
+  );
+}
+
+function App() {
+  const [page, setPage] = useState("home");
+  const [appts, setAppts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [adminIn, setAdminIn] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bookDone, setBookDone] = useState(null);
+
+  useEffect(() => {
+    const saved = lsGet("mdl_v6");
+    setAppts(saved || SAMPLE);
+    if (!saved) lsSet("mdl_v6", SAMPLE);
+    setLoading(false);
+  }, []);
+
+  const save = useCallback((data) => {
+    setAppts(data);
+    lsSet("mdl_v6", data);
+  }, []);
+
+  const addAppt = (form) => {
+    const dup = appts.find(a => a.phone === form.phone && a.date === form.date);
+    if (dup) { alert("Booking already exists for this number on this date."); return false; }
+    const newA = { ...form, id:genId(), status:"Pending", at:new Date().toISOString() };
+    save([...appts, newA]);
+    setBookDone(newA);
+    return true;
+  };
+
+  const updateStatus = useCallback((id, status) => {
+    save(appts.map(a => a.id === id ? { ...a, status } : a));
+  }, [appts, save]);
+
+  const customers = useMemo(() => {
+    const map = {};
+    appts.forEach(a => {
+      if (!map[a.phone]) map[a.phone] = { ...a, visits:1, last:a.date };
+      else { map[a.phone].visits++; if (a.date > map[a.phone].last) map[a.phone].last = a.date; }
+    });
+    return Object.values(map);
+  }, [appts]);
+
+  if (loading) return (
+    <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:16 }}>
+      <div style={{ width:44, height:44, border:"3px solid #2563eb", borderTopColor:"transparent", borderRadius:"50%", animation:"spin .8s linear infinite" }} />
+      <div style={{ fontWeight:500, color:"#2563eb" }}>Loading Mittal Diagnostic Lab...</div>
+    </div>
+  );
+
+  if (page === "login") return (
+    <LoginPage onBack={() => setPage("home")} onLogin={(u,p) => {
+      if (u === CREDS.u && p === CREDS.p) { setAdminIn(true); setPage("admin"); }
+      else alert("Invalid credentials.");
+    }} />
+  );
+
+  if (page === "admin" && adminIn) return (
+    <AdminDash appts={appts} customers={customers} onStatus={updateStatus} onLogout={() => { setAdminIn(false); setPage("home"); }} />
+  );
+
+  return (
+    <div>
+      <LandingPage onBook={() => setBookOpen(true)} onAdmin={() => setPage("login")} />
+      {bookOpen && (
+        <BookModal
+          onClose={() => { setBookOpen(false); setBookDone(null); }}
+          onSubmit={addAppt}
+          done={bookDone}
+          setDone={setBookDone}
+        />
+      )}
+      <a href={"https://wa.me/"+WA+"?text=Hello%2C+I+want+to+book+a+test+at+Mittal+Diagnostic+Lab"}
+        target="_blank" rel="noopener noreferrer"
+        style={{ position:"fixed", bottom:90, right:16, zIndex:99, background:"#25d366", color:"#fff", width:50, height:50, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", textDecoration:"none", boxShadow:"0 4px 16px #25d36650" }}>
+        <MessageCircle size={22} />
+      </a>
+      <a href={PHONE}
+        style={{ position:"fixed", bottom:28, right:16, zIndex:99, background:"#2563eb", color:"#fff", width:50, height:50, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", textDecoration:"none", boxShadow:"0 4px 16px #2563eb50" }}>
+        <Phone size={21} />
+      </a>
+    </div>
+  );
+}
+
+function LandingPage({ onBook, onAdmin }) {
+  const scrollTo = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior:"smooth" }); };
+  return (
+    <div style={{ minHeight:"100vh", background:"#fff" }}>
+      {/* Navbar */}
+      <nav style={{ position:"sticky", top:0, zIndex:50, background:"#fff", borderBottom:"0.5px solid #e5e7eb" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto", height:58, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 14px" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+            <div style={{ width:36, height:36, background:"#2563eb", borderRadius:9, display:"flex", alignItems:"center", justifyContent:"center" }}><Activity size={18} color="#fff" /></div>
+            <div>
+              <div style={{ fontWeight:600, color:"#1e3a5f", fontSize:14 }}>Mittal Diagnostic Lab</div>
+              <div style={{ fontSize:10, color:"#6b7280" }}>मित्तल डायग्नोस्टिक</div>
+            </div>
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <div className="nav-links" style={{ gap:18, alignItems:"center", marginRight:8 }}>
+              <button onClick={() => scrollTo("services")} style={{ background:"none", border:"none", color:"#4b5563", cursor:"pointer", fontWeight:500, fontSize:14 }}>Services</button>
+              <button onClick={() => scrollTo("about")} style={{ background:"none", border:"none", color:"#4b5563", cursor:"pointer", fontWeight:500, fontSize:14 }}>About</button>
+              <a href={PHONE} style={{ color:"#2563eb", fontWeight:500, textDecoration:"none", fontSize:14, display:"flex", alignItems:"center", gap:4 }}><Phone size={13} />Call</a>
+            </div>
+            <a href={PHONE} className="mob-only" style={{ background:"#eff6ff", color:"#2563eb", padding:"8px 12px", borderRadius:8, display:"flex", alignItems:"center", textDecoration:"none" }}><Phone size={16} /></a>
+            <button onClick={onBook} style={{ background:"#2563eb", color:"#fff", border:"none", padding:"8px 16px", borderRadius:8, fontWeight:500, cursor:"pointer", fontSize:13, display:"flex", alignItems:"center", gap:5 }}>
+              <Calendar size={14} />Book Test
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section style={{ background:"linear-gradient(135deg,#1e40af,#2563eb 55%,#3b82f6)", padding:"48px 16px 52px", color:"#fff", position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", top:-40, right:-40, width:240, height:240, background:"rgba(255,255,255,0.05)", borderRadius:"50%" }} />
+        <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", flexWrap:"wrap", gap:36, alignItems:"center", position:"relative" }}>
+          <div style={{ flex:"1 1 300px" }}>
+            <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"rgba(255,255,255,0.15)", borderRadius:20, padding:"4px 14px", fontSize:12, marginBottom:14 }}>
+              <Star size={12} style={{ fill:"#fbbf24", color:"#fbbf24" }} /> 4.9 ★ Rated • 17 Reviews
+            </div>
+            <h1 style={{ fontSize:"clamp(24px,5vw,42px)", fontWeight:600, lineHeight:1.25, marginBottom:12 }}>
+              Trusted Diagnostics<br /><span style={{ color:"#fde68a" }}>Fast & Accurate</span>
+            </h1>
+            <p style={{ color:"rgba(255,255,255,0.85)", fontSize:15, marginBottom:26, lineHeight:1.65, maxWidth:460 }}>
+              Certified lab reports delivered to your WhatsApp. 24×7 service across Gwalior with home sample collection.
+            </p>
+            <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+              <button onClick={onBook} style={{ background:"#fff", color:"#1d4ed8", border:"none", padding:"12px 24px", borderRadius:10, fontWeight:600, cursor:"pointer", fontSize:14, display:"flex", alignItems:"center", gap:7 }}>
+                <Calendar size={16} />Book Now
+              </button>
+              <a href={PHONE} style={{ background:"rgba(255,255,255,0.12)", color:"#fff", border:"1px solid rgba(255,255,255,0.3)", padding:"12px 18px", borderRadius:10, fontWeight:500, fontSize:14, display:"flex", alignItems:"center", gap:7, textDecoration:"none" }}>
+                <Phone size={16} />{PHONE_DISPLAY}
+              </a>
+            </div>
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, minWidth:200 }}>
+            {[{i:<Shield size={20}/>,v:"24/7",l:"Service"},{i:<Zap size={20}/>,v:"4 hrs",l:"Reports"},{i:<Award size={20}/>,v:"NABL",l:"Certified"},{i:<Heart size={20}/>,v:"500+",l:"Patients"}].map((s,i) => (
+              <div key={i} style={{ background:"rgba(255,255,255,0.12)", borderRadius:12, padding:"14px 12px", textAlign:"center" }}>
+                <div style={{ color:"#fde68a", marginBottom:4, display:"flex", justifyContent:"center" }}>{s.i}</div>
+                <div style={{ fontSize:20, fontWeight:600 }}>{s.v}</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.7)" }}>{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust bar */}
+      <div style={{ background:"#eff6ff", borderBottom:"0.5px solid #bfdbfe", padding:"8px 12px", overflowX:"auto" }}>
+        <div style={{ display:"flex", gap:16, justifyContent:"center", fontSize:12, color:"#1d4ed8", fontWeight:500, whiteSpace:"nowrap", margin:"0 auto" }}>
+          {["✅ 24×7 Available","🏠 Home Collection","⚡ Fast Reports","🔬 Certified Lab","📱 Digital Reports","📍 Gwalior, MP"].map((b,i) => <span key={i}>{b}</span>)}
+        </div>
+      </div>
+
+      {/* Services */}
+      <section id="services" style={{ padding:"52px 16px", maxWidth:1100, margin:"0 auto" }}>
+        <div style={{ textAlign:"center", marginBottom:36 }}>
+          <h2 style={{ fontSize:"clamp(22px,4vw,28px)", fontWeight:600, color:"#111827", marginBottom:8 }}>Our Services</h2>
+          <p style={{ color:"#6b7280", maxWidth:480, margin:"0 auto", lineHeight:1.6, fontSize:14 }}>Comprehensive diagnostics with certified equipment and expert professionals</p>
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))", gap:16 }}>
+          {[
+            {icon:<Activity size={26}/>,title:"Blood Test",desc:"CBC, glucose, lipid profile & more. Accurate results in hours.",price:"₹100 onwards",bg:"#eff6ff",col:"#2563eb"},
+            {icon:<Activity size={26}/>,title:"Urine Test",desc:"Complete urinalysis and culture sensitivity testing.",price:"₹80 onwards",bg:"#f0fdf4",col:"#16a34a"},
+            {icon:<Package size={26}/>,title:"Health Packages",desc:"Comprehensive check-ups for all age groups.",price:"₹499 onwards",bg:"#faf5ff",col:"#7c3aed"},
+            {icon:<Truck size={26}/>,title:"Home Collection",desc:"Sample collection at your door, 24×7 across Gwalior.",price:"Free above ₹300",bg:"#fff7ed",col:"#ea580c"},
+          ].map((s,i) => (
+            <div key={i} style={{ background:s.bg, border:"1.5px solid "+s.col+"22", borderRadius:14, padding:20, cursor:"pointer", transition:"box-shadow .2s" }}
+              onMouseEnter={e => e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)"}
+              onMouseLeave={e => e.currentTarget.style.boxShadow="none"}>
+              <div style={{ color:s.col, marginBottom:8 }}>{s.icon}</div>
+              <div style={{ fontWeight:600, fontSize:15, color:"#111827", marginBottom:5 }}>{s.title}</div>
+              <div style={{ fontSize:13, color:"#6b7280", marginBottom:8, lineHeight:1.5 }}>{s.desc}</div>
+              <div style={{ fontSize:12, fontWeight:600, color:s.col, marginBottom:8 }}>{s.price}</div>
+              <button onClick={onBook} style={{ background:"none", border:"none", color:s.col, fontWeight:500, fontSize:12, cursor:"pointer", display:"flex", alignItems:"center", gap:4, padding:0 }}>Book Now <ChevronRight size={12} /></button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Why us */}
+      <section id="about" style={{ background:"#f9fafb", padding:"52px 16px" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto" }}>
+          <div style={{ textAlign:"center", marginBottom:32 }}><h2 style={{ fontSize:"clamp(22px,4vw,28px)", fontWeight:600, color:"#111827" }}>Why Choose Us?</h2></div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:14 }}>
+            {[
+              {e:"🔬",t:"Advanced Equipment",d:"Latest machines for accurate, reliable results."},
+              {e:"👨‍⚕️",t:"Expert Team",d:"Qualified pathologists with years of experience."},
+              {e:"⚡",t:"Quick Reports",d:"Digital reports in 4–6 hrs via WhatsApp."},
+              {e:"🏠",t:"Home Collection",d:"Comfortable sample pickup, 24×7."},
+              {e:"💰",t:"Affordable",d:"Transparent pricing, no hidden charges."},
+              {e:"📍",t:"Central Location",d:"Easily accessible in Morar, Gwalior."},
+            ].map((f,i) => (
+              <div key={i} style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:16 }}>
+                <div style={{ fontSize:26, marginBottom:8 }}>{f.e}</div>
+                <div style={{ fontWeight:500, color:"#111827", marginBottom:5, fontSize:14 }}>{f.t}</div>
+                <div style={{ fontSize:12, color:"#6b7280", lineHeight:1.5 }}>{f.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section style={{ background:"#2563eb", padding:"52px 16px", textAlign:"center" }}>
+        <h2 style={{ fontSize:"clamp(20px,4vw,26px)", fontWeight:600, color:"#fff", marginBottom:8 }}>Book Your Test Today</h2>
+        <p style={{ color:"rgba(255,255,255,0.8)", marginBottom:24, fontSize:14 }}>Confirmation within minutes. Reports on WhatsApp.</p>
+        <button onClick={onBook} style={{ background:"#fff", color:"#1d4ed8", border:"none", padding:"13px 30px", borderRadius:10, fontWeight:600, fontSize:15, cursor:"pointer", marginBottom:20 }}>
+          📅 Book Appointment
+        </button>
+        <div style={{ display:"flex", justifyContent:"center", gap:24, flexWrap:"wrap" }}>
+          <a href={PHONE} style={{ color:"rgba(255,255,255,0.85)", textDecoration:"none", fontSize:13, display:"flex", alignItems:"center", gap:6 }}><Phone size={13} />{PHONE_DISPLAY}</a>
+          <a href={"https://wa.me/"+WA} target="_blank" rel="noopener noreferrer" style={{ color:"rgba(255,255,255,0.85)", textDecoration:"none", fontSize:13, display:"flex", alignItems:"center", gap:6 }}><MessageCircle size={13} />WhatsApp Us</a>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer style={{ background:"#111827", color:"#9ca3af", padding:"36px 16px 18px" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto", display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:28, marginBottom:20 }}>
+          <div>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
+              <div style={{ width:28, height:28, background:"#2563eb", borderRadius:7, display:"flex", alignItems:"center", justifyContent:"center" }}><Activity size={14} color="#fff" /></div>
+              <span style={{ fontWeight:500, color:"#fff", fontSize:13 }}>Mittal Diagnostic Lab</span>
+            </div>
+            <p style={{ fontSize:12, lineHeight:1.6 }}>मित्तल डायग्नोस्टिक — Trusted diagnostics in Gwalior.</p>
+          </div>
+          <div>
+            <div style={{ fontWeight:500, color:"#fff", marginBottom:8, fontSize:13 }}>Contact</div>
+            <div style={{ fontSize:12, lineHeight:1.9 }}>
+              <div style={{ display:"flex", gap:6, alignItems:"flex-start", marginBottom:4 }}><MapPin size={11} color="#3b82f6" style={{ flexShrink:0, marginTop:3 }} />60, Foot Road, Kabir Colony, Morar, Gwalior MP–474011</div>
+              <div style={{ display:"flex", gap:6, alignItems:"center" }}><Phone size={11} color="#3b82f6" /><a href={PHONE} style={{ color:"#9ca3af", textDecoration:"none" }}>{PHONE_DISPLAY}</a></div>
+            </div>
+          </div>
+          <div>
+            <div style={{ fontWeight:500, color:"#fff", marginBottom:8, fontSize:13 }}>Quick Links</div>
+            <div style={{ fontSize:12, display:"flex", flexDirection:"column", gap:6 }}>
+              <button onClick={() => scrollTo("services")} style={{ background:"none", border:"none", color:"#9ca3af", cursor:"pointer", textAlign:"left", padding:0 }}>Services</button>
+              <button onClick={onBook} style={{ background:"none", border:"none", color:"#9ca3af", cursor:"pointer", textAlign:"left", padding:0 }}>Book Appointment</button>
+              <button onClick={onAdmin} style={{ background:"none", border:"none", color:"#374151", cursor:"pointer", textAlign:"left", padding:0, fontSize:11, marginTop:4 }}>Admin Panel</button>
+            </div>
+          </div>
+        </div>
+        <div style={{ borderTop:"0.5px solid #1f2937", paddingTop:14, textAlign:"center", fontSize:11 }}>© 2026 Mittal Diagnostic Lab • Morar, Gwalior MP – 474011</div>
+      </footer>
+    </div>
+  );
+}
+
+function BookModal({ onClose, onSubmit, done, setDone }) {
+  const [form, setForm] = useState({ name:"", phone:"", test:"", address:"", date:todayStr(), time:"09:00", home:false });
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+
+  const upd = (k, v) => { setForm(p => ({ ...p, [k]:v })); setErrors(p => ({ ...p, [k]:"" })); };
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = "Required";
+    if (!/^[6-9]\d{9}$/.test(form.phone)) e.phone = "Valid 10-digit mobile number";
+    if (!form.test) e.test = "Please select a test";
+    if (!form.address.trim()) e.address = "Required";
+    if (!form.date) e.date = "Required";
+    return e;
+  };
+
+  const handleSubmit = () => {
+    const e = validate();
+    if (Object.keys(e).length) { setErrors(e); return; }
+    setBusy(true);
+    onSubmit(form);
+    setBusy(false);
+  };
+
+  if (done) {
+    const msg = encodeURIComponent("Hello Mittal Diagnostic Lab!\n\nAppointment:\nName: "+done.name+"\nTest: "+done.test+"\nDate: "+fmtDate(done.date)+" at "+done.time+"\nHome: "+(done.home?"Yes":"No")+"\nID: "+done.id+"\n\nPlease confirm.");
+    return (
+      <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+        <div style={{ background:"#fff", borderRadius:18, padding:28, maxWidth:400, width:"100%", textAlign:"center", animation:"fadeUp .3s ease" }}>
+          <div style={{ width:56, height:56, background:"#dcfce7", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+            <CheckCircle size={28} color="#16a34a" />
+          </div>
+          <h3 style={{ fontSize:20, fontWeight:600, color:"#111827", marginBottom:6 }}>Booking Confirmed!</h3>
+          <p style={{ color:"#6b7280", fontSize:13, marginBottom:16 }}>We'll contact you shortly to confirm your slot.</p>
+          <div style={{ background:"#eff6ff", borderRadius:10, padding:14, textAlign:"left", fontSize:13, marginBottom:18 }}>
+            <div style={{ fontWeight:500, color:"#1d4ed8", marginBottom:6 }}>Your Booking</div>
+            <div style={{ display:"flex", flexDirection:"column", gap:3, color:"#374151" }}>
+              <div>👤 {done.name}</div><div>🔬 {done.test}</div>
+              <div>📅 {fmtDate(done.date)} at {done.time}</div>
+              <div>🏠 Home: {done.home?"Yes":"No"}</div>
+              <div style={{ fontSize:11, color:"#9ca3af", marginTop:3 }}>ID: {done.id}</div>
+            </div>
+          </div>
+          <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+            <a href={"https://wa.me/"+WA+"?text="+msg} target="_blank" rel="noopener noreferrer"
+              style={{ background:"#25d366", color:"#fff", padding:11, borderRadius:10, fontWeight:500, textDecoration:"none", display:"flex", alignItems:"center", justifyContent:"center", gap:8, fontSize:14 }}>
+              <MessageCircle size={16} /> Confirm via WhatsApp
+            </a>
+            <a href={PHONE} style={{ background:"#2563eb", color:"#fff", padding:11, borderRadius:10, fontWeight:500, textDecoration:"none", display:"flex", alignItems:"center", justifyContent:"center", gap:8, fontSize:14 }}>
+              <Phone size={16} /> Call to Confirm
+            </a>
+            <button onClick={() => { setDone(null); onClose(); }} style={{ background:"none", border:"none", color:"#6b7280", cursor:"pointer", fontSize:13, padding:6 }}>Close</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", zIndex:200, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:"#fff", borderRadius:"18px 18px 0 0", width:"100%", maxWidth:500, maxHeight:"93vh", overflowY:"auto", animation:"slideUp .3s ease" }}>
+        <div style={{ position:"sticky", top:0, background:"#fff", borderBottom:"0.5px solid #e5e7eb", padding:"12px 18px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <div>
+            <div style={{ fontWeight:600, fontSize:15, color:"#111827" }}>Book Appointment</div>
+            <div style={{ fontSize:11, color:"#6b7280" }}>Mittal Diagnostic Lab • 24×7</div>
+          </div>
+          <button onClick={onClose} style={{ background:"#f3f4f6", border:"none", borderRadius:8, padding:6, cursor:"pointer", display:"flex" }}><X size={17} /></button>
+        </div>
+        <div style={{ padding:18, display:"flex", flexDirection:"column", gap:13 }}>
+          <FormField k="name" label="Full Name *" error={errors.name}>
+            <input id="name" placeholder="e.g. Ramesh Sharma" value={form.name} onChange={e => upd("name", e.target.value)} autoComplete="name" />
+          </FormField>
+          <FormField k="phone" label="Mobile Number *" error={errors.phone}>
+            <input id="phone" type="tel" placeholder="10-digit mobile" maxLength={10} value={form.phone} onChange={e => upd("phone", e.target.value.replace(/\D/g,""))} autoComplete="tel" />
+          </FormField>
+          <FormField k="test" label="Test Type *" error={errors.test}>
+            <select id="test" value={form.test} onChange={e => upd("test", e.target.value)}>
+              <option value="">-- Select Test --</option>
+              {TESTS.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </FormField>
+          <FormField k="address" label="Full Address *" error={errors.address}>
+            <textarea id="address" rows={2} style={{ resize:"none" }} placeholder="Your address in Gwalior" value={form.address} onChange={e => upd("address", e.target.value)} autoComplete="street-address" />
+          </FormField>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+            <FormField k="date" label="Date *" error={errors.date}>
+              <input id="date" type="date" min={todayStr()} value={form.date} onChange={e => upd("date", e.target.value)} />
+            </FormField>
+            <FormField k="time" label="Time">
+              <select id="time" value={form.time} onChange={e => upd("time", e.target.value)}>
+                {["06:00","07:00","08:00","09:00","10:00","11:00","12:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"].map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </FormField>
+          </div>
+          <div style={{ background:"#eff6ff", borderRadius:10, padding:12, display:"flex", alignItems:"center", gap:10 }}>
+            <input type="checkbox" id="hc" style={{ width:16, height:16, accentColor:"#2563eb" }} checked={form.home} onChange={e => upd("home", e.target.checked)} />
+            <label htmlFor="hc" style={{ fontSize:13, color:"#1e40af", fontWeight:500, cursor:"pointer" }}>🏠 Home Sample Collection (Free above ₹300)</label>
+          </div>
+          <button onClick={handleSubmit} disabled={busy} style={{ background:"#2563eb", color:"#fff", border:"none", padding:13, borderRadius:10, fontWeight:500, fontSize:15, cursor:busy?"not-allowed":"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8, opacity:busy?.7:1 }}>
+            {busy
+              ? <><div style={{ width:16, height:16, border:"2px solid rgba(255,255,255,0.4)", borderTopColor:"#fff", borderRadius:"50%", animation:"spin .7s linear infinite" }} />Booking...</>
+              : <><Calendar size={15} />Confirm Appointment</>
+            }
+          </button>
+          <p style={{ textAlign:"center", fontSize:11, color:"#9ca3af" }}>By booking you agree we may contact you via call/WhatsApp.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoginPage({ onBack, onLogin }) {
+  const [u, setU] = useState("");
+  const [p, setP] = useState("");
+  const [show, setShow] = useState(false);
+  return (
+    <div style={{ minHeight:"100vh", background:"linear-gradient(135deg,#1e3a8a,#2563eb)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+      <div style={{ background:"#fff", borderRadius:18, padding:32, maxWidth:340, width:"100%" }}>
+        <div style={{ textAlign:"center", marginBottom:22 }}>
+          <div style={{ width:50, height:50, background:"#eff6ff", borderRadius:13, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}><Shield size={22} color="#2563eb" /></div>
+          <h2 style={{ fontWeight:600, fontSize:20, color:"#111827", marginBottom:4 }}>Admin Login</h2>
+          <p style={{ fontSize:13, color:"#6b7280" }}>Mittal Diagnostic Lab</p>
+        </div>
+        <div style={{ display:"flex", flexDirection:"column", gap:13 }}>
+          <div>
+            <label style={{ fontSize:12, fontWeight:500, color:"#374151", display:"block", marginBottom:4 }}>Username</label>
+            <input placeholder="Username" value={u} onChange={e => setU(e.target.value)} />
+          </div>
+          <div>
+            <label style={{ fontSize:12, fontWeight:500, color:"#374151", display:"block", marginBottom:4 }}>Password</label>
+            <div style={{ position:"relative" }}>
+              <input type={show?"text":"password"} placeholder="••••••••" value={p} onChange={e => setP(e.target.value)} style={{ paddingRight:36 }} onKeyDown={e => { if (e.key==="Enter") onLogin(u,p); }} />
+              <button style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", cursor:"pointer", color:"#9ca3af", display:"flex" }} onClick={() => setShow(!show)}><Eye size={14} /></button>
+            </div>
+          </div>
+          <button onClick={() => onLogin(u,p)} style={{ background:"#2563eb", color:"#fff", border:"none", padding:11, borderRadius:9, fontWeight:500, cursor:"pointer", fontSize:15, marginTop:4 }}>Login to Dashboard</button>
+          <button onClick={onBack} style={{ background:"none", border:"none", color:"#6b7280", cursor:"pointer", fontSize:13 }}>← Back to Website</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminDash({ appts, customers, onStatus, onLogout }) {
+  const [tab, setTab] = useState("overview");
+  const [sbOpen, setSbOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [sf, setSf] = useState("All");
+  const [df, setDf] = useState("");
+
+  const todayAppts = appts.filter(a => a.date === todayStr());
+  const stats = {
+    total:appts.length, today:todayAppts.length, customers:customers.length,
+    done:appts.filter(a=>a.status==="Completed").length,
+    pend:appts.filter(a=>a.status==="Pending").length,
+    conf:appts.filter(a=>a.status==="Confirmed").length,
+  };
+
+  const filtered = appts.filter(a => {
+    const mq = !q || a.name.toLowerCase().includes(q.toLowerCase()) || a.phone.includes(q) || a.test.toLowerCase().includes(q.toLowerCase());
+    return mq && (sf==="All"||a.status===sf) && (!df||a.date===df);
+  }).sort((a,b) => new Date(b.at)-new Date(a.at));
+
+  const handleExport = () => {
+    if (tab==="overview")     exportCSV(appts.map(apptToRow), "MDL_All_Appointments.csv");
+    if (tab==="appointments") exportCSV(filtered.map(apptToRow), "MDL_Appointments.csv");
+    if (tab==="customers")    exportCSV(customers.map(custToRow), "MDL_Customers.csv");
+    if (tab==="analytics") {
+      const tc = {};
+      appts.forEach(a => { tc[a.test]=(tc[a.test]||0)+1; });
+      exportCSV(Object.entries(tc).map(([Test,Count])=>({Test,Count})), "MDL_Analytics.csv");
+    }
+  };
+
+  const tabs = [
+    {id:"overview",     icon:<LayoutDashboard size={18}/>, label:"Overview"},
+    {id:"appointments", icon:<ClipboardList size={18}/>,   label:"Bookings"},
+    {id:"customers",    icon:<Users size={18}/>,           label:"Patients"},
+    {id:"analytics",    icon:<TrendingUp size={18}/>,      label:"Analytics"},
+  ];
+
+  return (
+    <div style={{ display:"flex", minHeight:"100vh", background:"#f3f4f6" }}>
+      <div className={"sb"+(sbOpen?" open":"")}>
+        <div style={{ padding:"16px 14px", borderBottom:"0.5px solid rgba(255,255,255,.1)", display:"flex", alignItems:"center", gap:9 }}>
+          <div style={{ width:34, height:34, background:"rgba(255,255,255,.15)", borderRadius:9, display:"flex", alignItems:"center", justifyContent:"center" }}><Activity size={17} color="#fff" /></div>
+          <div><div style={{ fontWeight:500, fontSize:13 }}>Mittal Diagnostic</div><div style={{ fontSize:10, color:"rgba(255,255,255,.5)" }}>Admin Panel</div></div>
+        </div>
+        <nav style={{ flex:1, padding:"10px 8px", display:"flex", flexDirection:"column", gap:3 }}>
+          {tabs.map(n => (
+            <button key={n.id} onClick={() => { setTab(n.id); setSbOpen(false); }}
+              style={{ width:"100%", display:"flex", alignItems:"center", gap:9, padding:"9px 11px", borderRadius:9, border:"none", cursor:"pointer", fontSize:13, fontWeight:500, background:tab===n.id?"rgba(255,255,255,.15)":"transparent", color:tab===n.id?"#fff":"rgba(255,255,255,.6)", transition:"all .15s" }}>
+              {n.icon}{n.label}
+            </button>
+          ))}
+        </nav>
+        <div style={{ padding:"10px 8px", borderTop:"0.5px solid rgba(255,255,255,.1)" }}>
+          <button onClick={onLogout} style={{ width:"100%", display:"flex", alignItems:"center", gap:8, padding:"8px 11px", borderRadius:8, border:"none", cursor:"pointer", fontSize:13, color:"rgba(255,255,255,.6)", background:"transparent" }}>
+            <LogOut size={14} />Logout
+          </button>
+        </div>
+      </div>
+      {sbOpen && <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.4)", zIndex:39 }} onClick={() => setSbOpen(false)} />}
+
+      <div className="adm-main">
+        <header style={{ background:"#fff", borderBottom:"0.5px solid #e5e7eb", padding:"0 14px", height:54, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:30, gap:10 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <button className="mob-only" style={{ background:"none", border:"none", cursor:"pointer", display:"flex", padding:5 }} onClick={() => setSbOpen(!sbOpen)}><Menu size={20} color="#374151" /></button>
+            <h1 style={{ fontSize:15, fontWeight:500, color:"#111827", textTransform:"capitalize" }}>{tab}</h1>
+          </div>
+          <div style={{ display:"flex", gap:8 }}>
+            <ExportBtn onClick={handleExport} label="Export CSV" />
+            <button onClick={onLogout} className="desk-only" style={{ background:"none", border:"0.5px solid #e5e7eb", borderRadius:7, padding:"6px 10px", cursor:"pointer", fontSize:12, color:"#6b7280", alignItems:"center", gap:5 }}>
+              <LogOut size={13} />Logout
+            </button>
+          </div>
+        </header>
+
+        <main style={{ flex:1, padding:14, overflowX:"hidden" }}>
+          {tab==="overview" && (
+            <div className="anim">
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10, marginBottom:12 }}>
+                {[
+                  {l:"Total",v:stats.total,bg:"#eff6ff",col:"#2563eb",i:<ClipboardList size={16}/>},
+                  {l:"Today",v:stats.today,bg:"#f0fdf4",col:"#16a34a",i:<Calendar size={16}/>},
+                  {l:"Patients",v:stats.customers,bg:"#faf5ff",col:"#7c3aed",i:<Users size={16}/>},
+                  {l:"Completed",v:stats.done,bg:"#fff7ed",col:"#ea580c",i:<CheckCircle size={16}/>},
+                ].map((c,i) => (
+                  <div key={i} style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:"14px 12px" }}>
+                    <div style={{ width:32, height:32, background:c.bg, borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", color:c.col, marginBottom:8 }}>{c.i}</div>
+                    <div style={{ fontSize:22, fontWeight:600, color:"#111827" }}>{c.v}</div>
+                    <div style={{ fontSize:11, color:"#6b7280", marginTop:2 }}>{c.l}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8, marginBottom:12 }}>
+                {[{l:"Pending",v:stats.pend,bg:"#fef3c7",tc:"#92400e"},{l:"Confirmed",v:stats.conf,bg:"#dbeafe",tc:"#1e40af"},{l:"Completed",v:stats.done,bg:"#dcfce7",tc:"#14532d"}].map((s,i) => (
+                  <div key={i} style={{ background:s.bg, borderRadius:10, padding:"12px 8px", textAlign:"center" }}>
+                    <div style={{ fontSize:22, fontWeight:600, color:s.tc }}>{s.v}</div>
+                    <div style={{ fontSize:11, color:s.tc, marginTop:2 }}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+                <div style={{ fontWeight:500, fontSize:13, color:"#111827", marginBottom:10, display:"flex", alignItems:"center", gap:7 }}><Calendar size={15} color="#2563eb" />Today's Appointments ({todayAppts.length})</div>
+                {todayAppts.length===0
+                  ? <div style={{ textAlign:"center", color:"#9ca3af", fontSize:13, padding:"14px 0" }}>No appointments today.</div>
+                  : todayAppts.map(a => (
+                    <div key={a.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 0", borderBottom:"0.5px solid #f3f4f6", gap:10 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
+                        <Avatar name={a.name} size={30} />
+                        <div style={{ minWidth:0 }}>
+                          <div style={{ fontSize:13, fontWeight:500, color:"#111827", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.name}</div>
+                          <div style={{ fontSize:11, color:"#6b7280" }}>{a.test} • {a.time}</div>
+                        </div>
+                      </div>
+                      <Badge status={a.status} />
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          )}
+
+          {tab==="appointments" && (
+            <div className="anim">
+              <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:12, marginBottom:10, display:"flex", flexWrap:"wrap", gap:8 }}>
+                <div style={{ flex:"1 1 140px", position:"relative", minWidth:120 }}>
+                  <Search size={13} style={{ position:"absolute", left:9, top:"50%", transform:"translateY(-50%)", color:"#9ca3af" }} />
+                  <input style={{ paddingLeft:28, fontSize:12 }} placeholder="Search name, phone, test..." value={q} onChange={e => setQ(e.target.value)} />
+                </div>
+                <select style={{ flex:"0 1 130px", fontSize:12, padding:"8px 10px" }} value={sf} onChange={e => setSf(e.target.value)}>
+                  <option value="All">All Status</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option>
+                </select>
+                <input type="date" style={{ flex:"0 1 130px", fontSize:12, padding:"8px 10px" }} value={df} onChange={e => setDf(e.target.value)} />
+                <button onClick={() => { setQ(""); setSf("All"); setDf(""); }} style={{ background:"#f3f4f6", border:"none", borderRadius:8, padding:"8px 10px", fontSize:11, cursor:"pointer", color:"#374151", display:"flex", alignItems:"center", gap:4 }}><RefreshCw size={12} />Reset</button>
+              </div>
+              <div style={{ fontSize:11, color:"#6b7280", marginBottom:8 }}>{filtered.length} result(s)</div>
+              <div className="mob-only" style={{ display:"flex", flexDirection:"column", gap:10 }}>
+                {filtered.length===0 && <div style={{ textAlign:"center", color:"#9ca3af", fontSize:13, padding:"24px 0" }}>No appointments found.</div>}
+                {filtered.map(a => (
+                  <div key={a.id} style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+                        <Avatar name={a.name} size={34} />
+                        <div><div style={{ fontWeight:500, color:"#111827", fontSize:14 }}>{a.name}</div><div style={{ fontSize:11, color:"#9ca3af" }}>{a.phone}</div></div>
+                      </div>
+                      <Badge status={a.status} />
+                    </div>
+                    <div style={{ fontSize:12, color:"#374151", marginBottom:3 }}>🔬 {a.test}</div>
+                    <div style={{ fontSize:12, color:"#374151", marginBottom:3 }}>📅 {fmtDate(a.date)} • {a.time}</div>
+                    <div style={{ fontSize:12, color:"#374151", marginBottom:10 }}>{a.home?"🏠 Home Collection":"🚶 Walk-in"}</div>
+                    <select style={{ fontSize:12, padding:"6px 10px" }} value={a.status} onChange={e => onStatus(a.id, e.target.value)}>
+                      <option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+              <div className="desk-only" style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, overflow:"hidden", flexDirection:"column" }}>
+                <div style={{ overflowX:"auto" }}>
+                  <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+                    <thead><tr style={{ background:"#f9fafb", borderBottom:"0.5px solid #e5e7eb" }}>
+                      {["ID","Patient","Test","Date","Mode","Status","Update"].map(h => <th key={h} style={{ textAlign:"left", padding:"9px 12px", fontSize:11, fontWeight:500, color:"#6b7280", textTransform:"uppercase", letterSpacing:".04em", whiteSpace:"nowrap" }}>{h}</th>)}
+                    </tr></thead>
+                    <tbody>
+                      {filtered.length===0 && <tr><td colSpan={7} style={{ textAlign:"center", padding:22, color:"#9ca3af", fontSize:13 }}>No appointments found.</td></tr>}
+                      {filtered.map(a => (
+                        <tr key={a.id} className="rh" style={{ borderBottom:"0.5px solid #f3f4f6", background:"#fff" }}>
+                          <td style={{ padding:"9px 12px", color:"#9ca3af", fontSize:10, fontFamily:"monospace" }}>{a.id}</td>
+                          <td style={{ padding:"9px 12px" }}><div style={{ display:"flex", alignItems:"center", gap:8 }}><Avatar name={a.name} size={26}/><div><div style={{ fontWeight:500, color:"#111827", fontSize:13 }}>{a.name}</div><div style={{ fontSize:11, color:"#9ca3af" }}>{a.phone}</div></div></div></td>
+                          <td style={{ padding:"9px 12px", maxWidth:130 }}><div style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", fontSize:12, color:"#374151" }}>{a.test}</div></td>
+                          <td style={{ padding:"9px 12px", whiteSpace:"nowrap" }}><div style={{ fontSize:12, color:"#111827" }}>{fmtDate(a.date)}</div><div style={{ fontSize:11, color:"#9ca3af" }}>{a.time}</div></td>
+                          <td style={{ padding:"9px 12px" }}>{a.home?<span style={{ fontSize:11, color:"#16a34a", fontWeight:500 }}>🏠 Home</span>:<span style={{ fontSize:11, color:"#9ca3af" }}>Walk-in</span>}</td>
+                          <td style={{ padding:"9px 12px" }}><Badge status={a.status}/></td>
+                          <td style={{ padding:"9px 12px" }}><select style={{ fontSize:11, border:"1px solid #e5e7eb", borderRadius:6, padding:"4px 7px", outline:"none", background:"#fff" }} value={a.status} onChange={e => onStatus(a.id, e.target.value)}><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab==="customers" && (
+            <div className="anim">
+              <div style={{ fontSize:12, color:"#6b7280", marginBottom:10 }}>{customers.length} unique patients</div>
+              <div className="mob-only" style={{ display:"flex", flexDirection:"column", gap:10 }}>
+                {customers.map(c => (
+                  <div key={c.phone} style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:9, marginBottom:8 }}>
+                      <Avatar name={c.name} size={34}/>
+                      <div><div style={{ fontWeight:500, color:"#111827" }}>{c.name}</div><div style={{ fontSize:12, color:"#6b7280" }}>{c.phone}</div></div>
+                    </div>
+                    <div style={{ fontSize:12, color:"#6b7280", marginBottom:8 }}>{c.address}</div>
+                    <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
+                      <span style={{ fontSize:11, fontWeight:500, background:"#dbeafe", color:"#1e40af", padding:"2px 10px", borderRadius:20 }}>{c.visits} visit{c.visits>1?"s":""}</span>
+                      <span style={{ fontSize:11, fontWeight:500, background:c.visits>1?"#dcfce7":"#f3f4f6", color:c.visits>1?"#166534":"#374151", padding:"2px 10px", borderRadius:20 }}>{c.visits>1?"Repeat":"New"}</span>
+                      <span style={{ fontSize:11, color:"#9ca3af", marginLeft:"auto" }}>{fmtDate(c.last)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="desk-only" style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, overflow:"hidden", flexDirection:"column" }}>
+                <div style={{ overflowX:"auto" }}>
+                  <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
+                    <thead><tr style={{ background:"#f9fafb", borderBottom:"0.5px solid #e5e7eb" }}>{["Patient","Phone","Address","Visits","Last Visit","Type"].map(h=><th key={h} style={{ textAlign:"left", padding:"9px 12px", fontSize:11, fontWeight:500, color:"#6b7280", textTransform:"uppercase" }}>{h}</th>)}</tr></thead>
+                    <tbody>
+                      {customers.map(c => (
+                        <tr key={c.phone} className="rh" style={{ borderBottom:"0.5px solid #f3f4f6", background:"#fff" }}>
+                          <td style={{ padding:"9px 12px" }}><div style={{ display:"flex", alignItems:"center", gap:8 }}><Avatar name={c.name} size={28}/><div style={{ fontWeight:500, color:"#111827", fontSize:13 }}>{c.name}</div></div></td>
+                          <td style={{ padding:"9px 12px", fontSize:12, color:"#374151" }}>{c.phone}</td>
+                          <td style={{ padding:"9px 12px", maxWidth:150 }}><div style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", fontSize:12, color:"#6b7280" }}>{c.address}</div></td>
+                          <td style={{ padding:"9px 12px", textAlign:"center" }}><span style={{ background:"#dbeafe", color:"#1e40af", fontWeight:600, fontSize:12, padding:"2px 10px", borderRadius:20 }}>{c.visits}</span></td>
+                          <td style={{ padding:"9px 12px", fontSize:12, color:"#6b7280" }}>{fmtDate(c.last)}</td>
+                          <td style={{ padding:"9px 12px" }}><span style={{ fontSize:11, fontWeight:500, padding:"3px 10px", borderRadius:20, background:c.visits>1?"#dcfce7":"#f3f4f6", color:c.visits>1?"#166534":"#374151" }}>{c.visits>1?"Repeat":"New"}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab==="analytics" && <AnalyticsView appts={appts} />}
+        </main>
+      </div>
+
+      <div className="bot-nav">
+        {tabs.map(n => (
+          <button key={n.id} onClick={() => setTab(n.id)} style={{ flex:1, border:"none", background:"none", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3, fontSize:9, fontWeight:500, color:tab===n.id?"#2563eb":"#9ca3af", cursor:"pointer", padding:"4px 2px", transition:"color .15s" }}>
+            {n.icon}<span>{n.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AnalyticsView({ appts }) {
+  const testCount = appts.reduce((acc,a) => { acc[a.test]=(acc[a.test]||0)+1; return acc; }, {});
+  const testData = Object.entries(testCount).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([name,count])=>({name:name.split(" ").slice(0,3).join(" "),count}));
+  const last7 = Array.from({length:7},(_,i)=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const ds=d.toISOString().split("T")[0];
+    return { date:d.toLocaleDateString("en-IN",{month:"short",day:"numeric"}), count:appts.filter(a=>a.date===ds).length };
+  });
+  const statusData = ["Pending","Confirmed","Completed","Cancelled"].map(s=>({name:s,value:appts.filter(a=>a.status===s).length})).filter(d=>d.value>0);
+  const PC = ["#b45309","#1d4ed8","#166534","#b91c1c"];
+  const homeCount = appts.filter(a=>a.home).length;
+  const walkIn = appts.filter(a=>!a.home).length;
+  const repeatCount = Object.values(appts.reduce((a,c)=>{a[c.phone]=(a[c.phone]||0)+1;return a;},{})).filter(v=>v>1).length;
+  const compRate = appts.length ? Math.round(appts.filter(a=>a.status==="Completed").length/appts.length*100) : 0;
+
+  return (
+    <div className="anim">
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10, marginBottom:14 }}>
+        {[{e:"🏠",l:"Home Collections",v:homeCount},{e:"🚶",l:"Walk-in",v:walkIn},{e:"🔄",l:"Repeat Patients",v:repeatCount},{e:"✅",l:"Completion Rate",v:compRate+"%"}].map((k,i)=>(
+          <div key={i} style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14, textAlign:"center" }}>
+            <div style={{ fontSize:20, marginBottom:5 }}>{k.e}</div>
+            <div style={{ fontSize:20, fontWeight:600, color:"#111827" }}>{k.v}</div>
+            <div style={{ fontSize:11, color:"#6b7280", marginTop:2 }}>{k.l}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))", gap:14 }}>
+        <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+          <div style={{ fontWeight:500, fontSize:13, color:"#111827", marginBottom:12 }}>Bookings – Last 7 Days</div>
+          <ResponsiveContainer width="100%" height={160}>
+            <LineChart data={last7}><CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6"/><XAxis dataKey="date" tick={{fontSize:10}}/><YAxis tick={{fontSize:10}} allowDecimals={false}/><Tooltip/><Line type="monotone" dataKey="count" stroke="#2563eb" strokeWidth={2} dot={{fill:"#2563eb",r:3}}/></LineChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+          <div style={{ fontWeight:500, fontSize:13, color:"#111827", marginBottom:12 }}>Most Requested Tests</div>
+          <ResponsiveContainer width="100%" height={160}>
+            <BarChart data={testData} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6"/><XAxis type="number" tick={{fontSize:10}} allowDecimals={false}/><YAxis type="category" dataKey="name" tick={{fontSize:9}} width={90}/><Tooltip/><Bar dataKey="count" fill="#2563eb" radius={[0,4,4,0]}/></BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+          <div style={{ fontWeight:500, fontSize:13, color:"#111827", marginBottom:12 }}>Status Distribution</div>
+          <ResponsiveContainer width="100%" height={160}>
+            <PieChart><Pie data={statusData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} paddingAngle={4} dataKey="value" label={({name,percent})=>name.slice(0,4)+" "+Math.round(percent*100)+"%"} labelLine={false} fontSize={10}>{statusData.map((_,i)=><Cell key={i} fill={PC[i%PC.length]}/>)}</Pie><Tooltip/></PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ background:"#fff", border:"0.5px solid #e5e7eb", borderRadius:12, padding:14 }}>
+          <div style={{ fontWeight:500, fontSize:13, color:"#111827", marginBottom:12 }}>Quick Summary</div>
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {[
+              {l:"Est. Revenue (Completed)", v:"₹"+appts.filter(a=>a.status==="Completed").length*350},
+              {l:"Avg. Bookings / Day", v:(appts.length/7).toFixed(1)},
+              {l:"Home vs Walk-in", v:homeCount+" : "+walkIn},
+              {l:"New this week", v:appts.filter(a=>{const d=new Date(a.at),w=new Date();w.setDate(w.getDate()-7);return d>w;}).length},
+            ].map((r,i)=>(
+              <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 10px", background:"#f9fafb", borderRadius:8 }}>
+                <span style={{ fontSize:12, color:"#4b5563" }}>{r.l}</span>
+                <span style={{ fontSize:13, fontWeight:600, color:"#2563eb" }}>{r.v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
